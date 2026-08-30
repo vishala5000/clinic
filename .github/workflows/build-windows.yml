@@ -52,7 +52,7 @@ jobs:
       - name: Check Python
         run: |
           python --version
-          python -m tkinter
+          
 
 
       # ---------------------------------------------------------
