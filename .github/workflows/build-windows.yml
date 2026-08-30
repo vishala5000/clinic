@@ -1,0 +1,147 @@
+name: Build Windows Installer
+
+on:
+  workflow_dispatch:
+
+  push:
+    branches:
+      - main
+
+  release:
+    types:
+      - published
+
+permissions:
+  contents: write
+
+jobs:
+  build-windows:
+
+    runs-on: windows-latest
+
+    steps:
+
+      # ---------------------------------------------------------
+      # CHECKOUT SOURCE
+      # ---------------------------------------------------------
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+
+      # ---------------------------------------------------------
+      # SET UP PYTHON
+      # ---------------------------------------------------------
+      - name: Set up Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+
+
+      # ---------------------------------------------------------
+      # INSTALL PYINSTALLER
+      # ---------------------------------------------------------
+      - name: Install PyInstaller
+        run: |
+          python -m pip install --upgrade pip
+          python -m pip install pyinstaller
+
+
+      # ---------------------------------------------------------
+      # CHECK PYTHON
+      # ---------------------------------------------------------
+      - name: Check Python
+        run: |
+          python --version
+          python -m tkinter
+
+
+      # ---------------------------------------------------------
+      # BUILD EXE
+      # ---------------------------------------------------------
+      - name: Build application EXE
+        run: |
+          python -m PyInstaller `
+            --noconfirm `
+            --clean `
+            --onefile `
+            --windowed `
+            --name "DailyExpensesPatientManager" `
+            app.py
+
+
+      # ---------------------------------------------------------
+      # CHECK EXE
+      # ---------------------------------------------------------
+      - name: Check generated EXE
+        shell: powershell
+        run: |
+          if (!(Test-Path "dist\DailyExpensesPatientManager.exe")) {
+              Write-Error "EXE was not created."
+              exit 1
+          }
+
+          Get-Item "dist\DailyExpensesPatientManager.exe"
+
+
+      # ---------------------------------------------------------
+      # INSTALL INNO SETUP
+      # ---------------------------------------------------------
+      - name: Install Inno Setup
+        run: |
+          choco install innosetup --no-progress -y
+
+
+      # ---------------------------------------------------------
+      # BUILD WINDOWS INSTALLER
+      # ---------------------------------------------------------
+      - name: Build installer
+        run: |
+          & "C:\Program Files (x86)\Inno Setup 6\ISCC.exe" installer.iss
+
+
+      # ---------------------------------------------------------
+      # CHECK INSTALLER
+      # ---------------------------------------------------------
+      - name: Check installer
+        shell: powershell
+        run: |
+          if (!(Test-Path "installer\DailyExpensesPatientManager-Setup.exe")) {
+              Write-Error "Installer was not created."
+              exit 1
+          }
+
+          Get-Item "installer\DailyExpensesPatientManager-Setup.exe"
+
+
+      # ---------------------------------------------------------
+      # UPLOAD INSTALLER AS GITHUB ARTIFACT
+      # ---------------------------------------------------------
+      - name: Upload Windows installer
+        uses: actions/upload-artifact@v4
+        with:
+          name: DailyExpensesPatientManager-Windows-Installer
+          path: installer\DailyExpensesPatientManager-Setup.exe
+          if-no-files-found: error
+
+
+      # ---------------------------------------------------------
+      # UPLOAD EXE TOO
+      # ---------------------------------------------------------
+      - name: Upload portable EXE
+        uses: actions/upload-artifact@v4
+        with:
+          name: DailyExpensesPatientManager-Portable
+          path: dist\DailyExpensesPatientManager.exe
+          if-no-files-found: error
+
+
+      # ---------------------------------------------------------
+      # ATTACH INSTALLER TO GITHUB RELEASE
+      # ---------------------------------------------------------
+      - name: Upload installer to release
+        if: github.event_name == 'release'
+        uses: softprops/action-gh-release@v2
+        with:
+          files: |
+            installer/DailyExpensesPatientManager-Setup.exe
+            dist/DailyExpensesPatientManager.exe
