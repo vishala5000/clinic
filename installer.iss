@@ -29,18 +29,11 @@ UninstallDisplayName={#MyAppName}
 UninstallDisplayIcon={app}\{#MyAppExeName}
 
 [Files]
-Source: "dist\DailyExpensesPatientManager.exe"; \
-    DestDir: "{app}"; \
-    Flags: ignoreversion
+Source: "dist\DailyExpensesPatientManager.exe"; DestDir: "{app}"; Flags: ignoreversion
 
 [Icons]
-Name: "{autoprograms}\{#MyAppName}"
-Filename: "{app}\{#MyAppExeName}"
-
-Name: "{autodesktop}\{#MyAppName}"
-Filename: "{app}\{#MyAppExeName}"
+Name: "{autoprograms}\Daily Expenses & Patient Manager"; Filename: "{app}\DailyExpensesPatientManager.exe"
+Name: "{autodesktop}\Daily Expenses & Patient Manager"; Filename: "{app}\DailyExpensesPatientManager.exe"
 
 [Run]
-Filename: "{app}\{#MyAppExeName}"
-Description: "Launch {#MyAppName}"
-Flags: nowait postinstall skipifsilent
+Filename: "{app}\DailyExpensesPatientManager.exe"; Description: "Launch Daily Expenses & Patient Manager"; Flags: nowait postinstall skipifsilent
